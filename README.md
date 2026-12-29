@@ -1,129 +1,46 @@
-# FastAPI Starter Template
+# Weather App API
 
-A clean, modern FastAPI starter template with database connectivity, middleware, pretty-printed JSON responses, and a beautiful web interface.
+A FastAPI service backed by PostgreSQL. The current implementation provides a home page and a database-aware health check; weather-specific API routes are not implemented yet.
 
-## Features
+## Requirements
 
-- Clean HTML home page with modern UI
-- **Pretty-printed JSON responses by default** - All API responses are formatted with proper indentation for better readability
-- Comprehensive health check with database connectivity testing
-- Database connection pooling with PostgreSQL
-- **Enhanced request middleware with data response logging** - Logs response data for API endpoints
-- Request timing and logging middleware
-- CORS support for frontend development
-- Auto-generated interactive API documentation
+- Python 3
+- PostgreSQL
 
-## Installation
+## Configure and run locally
 
-1. Install the required dependencies:
+From this directory, create and activate a virtual environment and install dependencies:
 
-```bash
-pip3 install -r requirements.txt
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-## Running the Application
+Create a local `.env` file with connection settings for a PostgreSQL database and schema the configured user can access:
 
-### Option 1: Using uvicorn directly
-
-```bash
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8080
-```
-
-### Option 2: Using VS Code Task
-
-If you're using VS Code, you can run the preconfigured task:
-
-- Press `Cmd+Shift+P` (macOS) or `Ctrl+Shift+P` (Windows/Linux)
-- Type "Tasks: Run Task"
-- Select "Run FastAPI Server"
-
-### Option 3: Running the Python file directly
-
-```bash
-python3 -m app.main
-```
-
-## API Endpoints
-
-Once the server is running, you can access:
-
-- **Home page**: http://localhost:8080/
-
-  - Returns: Beautiful HTML interface with modern styling
-  - Features clean, professional design with gradient backgrounds
-
-- **Health check**: http://localhost:8080/health
-  - Returns: Comprehensive health status including database connectivity
-  - **Note**: All JSON responses are now pretty-printed with proper indentation
-  - Example response:
-    ```json
-    {
-      "code": 200,
-      "message": "All systems operational",
-      "timestamp": "2025-06-16T10:30:00.123456Z",
-      "data": {
-        "app": "healthy",
-        "database": {
-          "status": "healthy",
-          "version": "PostgreSQL 14.x..."
-        }
-      }
-    }
-    ```
-
-## Interactive API Documentation
-
-FastAPI automatically generates interactive API documentation:
-
-- **Swagger UI**: http://localhost:8080/docs
-- **ReDoc**: http://localhost:8080/redoc
-
-## Development
-
-The `--reload` flag enables auto-reloading during development, so the server will restart automatically when you make changes to the code.
-
-### Database Setup
-
-The application uses PostgreSQL with connection pooling. Configure your database connection using environment variables:
-
-```bash
+```dotenv
 DB_HOST=localhost
 DB_PORT=5432
 DB_NAME=dev
-DB_USER=devuser
-DB_PASSWORD=your_password
-DB_SCHEMA=public
+DB_USER=your_database_user
+DB_PASSWORD=your_local_database_password
+DB_SCHEMA=weatherapp
 ```
 
-### Middleware Features
+The pool also accepts `DB_MIN_POOL_SIZE`, `DB_MAX_POOL_SIZE`, and `DB_COMMAND_TIMEOUT`. Keep real credentials in your local environment, not in this README or source control.
 
-The application includes several middleware components:
+Start the service:
 
-- **Request Timing**: Adds `X-Process-Time` headers to all responses
-- **Enhanced Request Logging**:
-  - Logs all incoming requests and responses with comprehensive details
-  - **NEW**: Includes response data logging for API endpoints (JSON responses)
-  - Automatically truncates large responses to prevent log bloat
-  - Excludes HTML responses from data logging to keep logs clean
-- **CORS**: Configured for localhost:3000 development
+```sh
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8080
+```
 
-### JSON Response Formatting
+## Endpoints
 
-**NEW**: All API responses are automatically formatted with pretty printing:
+- `/` — HTML home page
+- `/health` — application and PostgreSQL connectivity status
+- `/docs` — Swagger UI
+- `/redoc` — ReDoc
 
-- Proper indentation (2 spaces)
-- Clean separators for better readability
-- UTF-8 encoding support
-- Improved developer experience when testing APIs
-
-### Project Structure
-
-This is a clean starter template that includes:
-
-- Database connectivity with PostgreSQL
-- Modern middleware system with enhanced logging capabilities
-- **Pretty-printed JSON responses for better API development**
-- **Response data logging in middleware for debugging and monitoring**
-- Beautiful frontend interface
-- Comprehensive health monitoring
-- Ready for custom API integration and feature development
+The app opens its PostgreSQL connection pool during startup, so the database must be available before the server starts.
